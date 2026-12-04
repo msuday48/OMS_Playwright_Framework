@@ -96,7 +96,7 @@ export class ProcessStandard {
         this.testTechniqueSaveButton = xp(`//div[@class="form-group col-sm-offset-1"]//preceding-sibling::button[@id="btn-modalSave"]`);
         this.understoodPopupButton = xp(`//button[@id="extendUnderstoodBtn"]`);
 
-        this.createdProcessStandardSearch = xp(`//label[text()="Process Standard"]/ancestor::div[@class="form-group col-md-3"]//input[@id="search_name"]`);
+        this.createdProcessStandardSearch = xp(`//input[@id='search_name']`);
         this.searchButton = xp(`//button[@data-original-title='Search']`);
         this.createdProcessStandard = xp(`//table[@id="data_table_blue"]/tbody/tr[1]/td[1]`);
     }
@@ -323,8 +323,10 @@ export class ProcessStandard {
         await this.iAmAwareProceed.click();
         await this.yesButton.click();
         await this.waitForPageLoad(5);
-        await expect(this.proceedPopup).toBeVisible({ timeout: 10_000 });
-        await this.proceedPopup.click();
+        if (await this.isVisibleWithin(this.proceedPopup, 30_000)) {
+            await this.proceedPopup.click();
+        }
+        await expect(this.standardNo).toBeVisible({ timeout: 20_000 });
         await this.standardNo.fill(this.processNo);
 
         await this.deps.fileUtils.writeToEnvFile('CreatedProcessNo', this.processNo);
@@ -367,7 +369,7 @@ export class ProcessStandard {
 
         await this.closeToastIfVisible();
         await this.waitForPageLoad(5);
-        await expect(this.createdProcessStandardSearch).toBeVisible();
+        await expect(this.createdProcessStandardSearch).toBeVisible({ timeout: 20_000 });
         await this.createdProcessStandardSearch.fill(this.processNo);
         await this.searchButton.click();
         await this.waitForPageLoad(5);

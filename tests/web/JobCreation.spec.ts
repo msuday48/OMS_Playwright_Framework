@@ -109,6 +109,7 @@ async function executeStandardsLifecycleForModule(
             moduleContext?: ModuleExecutionContext,
         ): Promise<string>;
     },
+    
     processStandardPage: {
         createProcessStandard(
             moduleContext: ModuleExecutionContext,
@@ -185,6 +186,8 @@ async function executeStandardsLifecycleForModule(
 
             expect(revisedProcessNo).toBeTruthy();
 
+            await homePage.specificationProcessStandard();
+
             const foundProcessNo =
                 await processStandardPage.searchCreatedProcessStandard();
 
@@ -246,6 +249,7 @@ test.describe.configure({
     mode: 'serial',
     timeout: 180_000,
 });
+
 
 // ============================================================
 // TEST SUITE
@@ -406,6 +410,8 @@ test.describe(
             await test.step(
                 '5) Search Created Process Standard',
                 async () => {
+
+                    await mainNavigationPage.specificationProcessStandard();
 
                     const foundProcessNo =
                         await processStandardPage

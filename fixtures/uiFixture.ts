@@ -1,6 +1,8 @@
 
-import { test as base, type BrowserContext, type Page } from '@playwright/test';
+import path from 'node:path';
+import { test as base, type BrowserContext, type Page, type TestInfo } from '@playwright/test';
 
+import { ApiDiscovery } from '../utils/ApiDiscovery';
 import { Logger } from '../utils/Logger';
 import { FileUtility } from '../utils/FileUtility';
 import { UIAssertions, AssertionHelper } from '../utils/assertion';
@@ -14,7 +16,7 @@ import { ClientsPageManager } from '../pages/ClientCreation/ClientsPageManager';
 import { SpecificationsPageManager } from '../pages/Specifications/Standards/SpecificationsPageManager';
 import { AssetsPageManager } from '../pages/Assets/AssetsPageManager';
 import { AccountsPageManager } from '../pages/Accounts/AccountsPageManager';
-import { MISPageManager } from '../pages/MIS/MISPageManager';
+import { PVIPageManager } from '../pages/Modules/NDTModules/PVIModule/PVIPageManager';
 
 import { MainNavigationPage } from '../pages/common/MainNavigationPage';
 import type { OmsPageServices } from '../pages/common/pageServices';
@@ -39,7 +41,7 @@ export type UIFixtures = {
     specificationsPageManager: SpecificationsPageManager;
     assetsPageManager: AssetsPageManager;
     accountsPageManager: AccountsPageManager;
-    misPageManager: MISPageManager;
+    pviPageManager: PVIPageManager;
   
     moduleContext: ModuleExecutionContext;
 };
@@ -171,7 +173,6 @@ export const test = base.extend<UIFixtures, WorkerFixtures>({
     // =========================================================================
 
     uiAssertionHelper: async ({ uiLogger }, use) => {
-
         await use(new AssertionHelper(uiLogger));
     },
 
@@ -325,10 +326,10 @@ export const test = base.extend<UIFixtures, WorkerFixtures>({
     },
 
     assetsPageManager: async (
-        { page, homePageManager: _homePageManager },
+        { page, uiServices, homePageManager: _homePageManager },
         use
     ) => {
-        await use(new AssetsPageManager(page));
+        await use(new AssetsPageManager(page, uiServices));
     },
 
     accountsPageManager: async (
@@ -338,13 +339,10 @@ export const test = base.extend<UIFixtures, WorkerFixtures>({
         await use(new AccountsPageManager(page));
     },
 
-    misPageManager: async (
-        { page, homePageManager: _homePageManager },
-        use
-    ) => {
-        await use(new MISPageManager(page));
+ 
+    pviPageManager: async ({ page, uiServices, homePageManager }, use) => {
+        await use(new PVIPageManager(page, uiServices));
     },
-
 
 });
 
@@ -377,5 +375,49 @@ test.afterEach(async ({ page }, testInfo) => {
 // =========================================================================
 // EXPECT EXPORT
 // =========================================================================
+
+const apiDiscoveryEnabled = (): boolean => {
+    const value = process.env.OMS_API_DISCOVERY?.trim().toLowerCase();
+    return value === 'true' || value === '1';
+};
+
+if (apiDiscoveryEnabled()) {
+    const activeDiscoveries = new Map<string, ApiDiscovery>();
+
+    const discoveryKey = (testInfo: TestInfo): string =>
+        `${testInfo.workerIndex}:${testInfo.testId}:${testInfo.retry}`;
+
+    test.beforeEach(async ({ page, appUrl, homePageManager: _homePageManager }, testInfo) => {
+        const discovery = new ApiDiscovery(page, {
+            appUrl,
+        });
+
+        activeDiscoveries.set(discoveryKey(testInfo), discovery);
+        discovery.start();
+    });
+
+    test.afterEach(async ({}, testInfo) => {
+        const key = discoveryKey(testInfo);
+        const discovery = activeDiscoveries.get(key);
+
+        if (!discovery) {
+            return;
+        }
+
+        activeDiscoveries.delete(key);
+
+        const safeTitle = testInfo.title
+            .replace(/[^a-zA-Z0-9._-]+/g, '_')
+            .slice(0, 120);
+        const outputFile = path.resolve(
+            process.cwd(),
+            'test-results',
+            'api-discovery',
+            `${safeTitle}_worker-${testInfo.workerIndex}_retry-${testInfo.retry}.json`,
+        );
+
+        await discovery.finish(outputFile);
+    });
+}
 
 export { expect } from '../utils/assertion';

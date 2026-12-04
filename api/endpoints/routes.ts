@@ -44,9 +44,27 @@ export const Routes = {
     DELETE_CART: '/carts/{id}',
 
     // =========================
-    // Authentication Routes
+    //   Authentication Routes
     // =========================
 
-    AUTH_LOGIN: '/auth/login'
-}
+    AUTH_LOGIN: '/auth/login',
 
+    // =========================
+    // Asset Routes
+    // =========================
+
+    ASSET_CREATE: '/omserp/assets/asset/create',
+    ASSET_GET_BY_ID: '/omserp/assets/asset/get/{assetId}',
+    ASSET_UPDATE: '/omserp/assets/asset/update',
+};
+
+export const replaceRouteParams = (
+    route: string,
+    values: Record<string, string | number>,
+): string => {
+    let resolvedRoute = route;
+    for (const [key, value] of Object.entries(values)) {
+        resolvedRoute = resolvedRoute.replace(`{${key}}`, String(value));
+    }
+    return resolvedRoute;
+};

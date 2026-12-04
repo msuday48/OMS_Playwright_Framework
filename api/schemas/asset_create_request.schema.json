@@ -1,0 +1,162 @@
+{
+    "type": "object",
+    "properties": {
+        "active": {
+            "type": "boolean"
+        },
+        "assetTemplate": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string"
+                },
+                "assetTemplateCategory": {
+                    "type": "object",
+                    "properties": {
+                        "id": {
+                            "type": "string"
+                        }
+                    },
+                    "required": [
+                        "id"
+                    ]
+                }
+            },
+            "required": [
+                "id",
+                "assetTemplateCategory"
+            ]
+        },
+        "location": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string"
+                }
+            },
+            "required": [
+                "id"
+            ]
+        },
+        "assignedTo": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string"
+                }
+            },
+            "required": [
+                "id"
+            ]
+        },
+        "status": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string"
+                }
+            },
+            "required": [
+                "id"
+            ]
+        },
+        "description": {
+            "type": "string"
+        },
+        "legacyAssetNumber": {
+            "type": "string"
+        },
+        "manufacturer": {
+            "type": "string"
+        },
+        "model": {
+            "type": "string"
+        },
+        "serialNumber": {
+            "type": "string"
+        },
+        "supplier": {
+            "type": "string"
+        },
+        "purchaseCost": {
+            "type": "string"
+        },
+        "replacementCost": {
+            "type": "string"
+        },
+        "currentValue": {
+            "type": "string"
+        },
+        "acquisitionDate": {
+            "type": "string"
+        },
+        "accessories": {
+            "type": "string"
+        },
+        "documents": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {
+                    "documentType": {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "type": "string"
+                            },
+                            "name": {
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "id",
+                            "name"
+                        ]
+                    },
+                    "fileType": {
+                        "type": "object",
+                        "properties": {
+                            "active": {
+                                "type": "boolean"
+                            },
+                            "caption": {
+                                "type": "string"
+                            },
+                            "name": {
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "active",
+                            "caption",
+                            "name"
+                        ]
+                    }
+                },
+                "required": [
+                    "documentType",
+                    "fileType"
+                ]
+            }
+        }
+    },
+    "required": [
+        "active",
+        "assetTemplate",
+        "location",
+        "assignedTo",
+        "status",
+        "description",
+        "legacyAssetNumber",
+        "manufacturer",
+        "model",
+        "serialNumber",
+        "supplier",
+        "purchaseCost",
+        "replacementCost",
+        "currentValue",
+        "acquisitionDate",
+        "accessories",
+        "documents"
+    ]
+}
